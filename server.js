@@ -1,0 +1,22 @@
+const express = require("express")
+const dbConnect = require('./config/database')
+const app = express()
+require("dotenv").config()
+
+const PORT  = process.env.PORT || 4000
+
+app.use(express.json())
+
+dbConnect()
+
+app.get('/',(req,res)=>{
+    return res.json("The HomePage")
+})
+
+const book = require('./routes/books')
+app.use('/api/v1/books',book)
+
+app.listen(PORT,()=>{
+    console.log(`The server is Running on PORT ${PORT}`)
+})
+
