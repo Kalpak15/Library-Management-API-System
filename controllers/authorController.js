@@ -53,6 +53,7 @@ const getAllAuthorsById = async(req,res)=>{
     catch(error){
        return res.status.json({
         message:"Error Occured",
+        data:error.message,
         data:error.message
        })
     }
