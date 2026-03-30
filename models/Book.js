@@ -8,13 +8,15 @@ const Bookschema = new mongoose.Schema({
 
     },
     author:{
-        type:String,
-        require:true,
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Author"
     },
     catagory:{
         type:String,
         require:true,
-
+    },
+    coverImage:{
+        type:String
     }
 
 })

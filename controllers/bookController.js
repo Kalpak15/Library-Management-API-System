@@ -1,5 +1,5 @@
 const Book = require('../models/Book')
-
+const fs = require("fs")
 
 const getAllBooks = async(req,res)=>{ //pagination
     
@@ -84,13 +84,20 @@ const addBook = async(req,res)=>{
 
 const updateBook = async(req,res)=>{
     try{
-
+    
          const{title,author,category} = req.body
          const {id} = req.params
           
-         const updateBook = await Book.findByIdAndUpdate(id)
+         const updateBook = await Book.findByIdAndUpdate(id , {$set:{name:"jamil"}} , {new:true} )
 
-         console
+
+         console.log(updateBook)
+
+         return res.status(200).json({
+           status:true,
+           message:"SuccessFully Updated the Book",
+           data:updateBook
+         })
     }
     catch(error){
         return res.status(500).json({
@@ -98,7 +105,87 @@ const updateBook = async(req,res)=>{
             data:error.message,
             message:"Not able Update a Book"
         })
+    }
+}
+
+const deleteBook = async(req,res)=>{
+    try{
+        const {id} = req.params
+        
+        if(!id){
+            return res.status(500).json({
+                messgae:"Id is missing"
+            })
+        }
+        
+        
+        const deleteBook = await Book.findByIdAndDelete(id)
+        
+        return res.status(400).json({
+            message:"Message Delete Successfully",
+            data:deleteBook
+        })
+        
+        
+    }
+    catch(error){
+        return res.status(500).json({
+            status:false,
+            data:error.message,
+            message:"Not able Update a Book"
+        })
+    }
+
+}
+
+
+
+const addBookCover = async(req,res)=>{
+      try{
+        
+        
+        // const {id}  = req.params
+        
+        const coverFile = req.files.coverfile
+        
+        console.log(coverFile)
+        if(!coverFile){
+            return res.status(404).json({
+                message:"Please add Cover File",
+            })
+        }
+        
+        // const imageExt = coverFile.name.split(".")[1];
+        const path = __dirname + '/tmp/' + coverFile.name
+        
+
+        await coverFile.mv(path)
+        
+        
+        fs.unlink(path,(error)=>{
+            if(error){
+                console.log("Not deleted")
+                console.log(error.message)
+              }
+              else{
+                console.log("Successfully put file in server")
+            }
+        })
+
+
+        return res.status(200).json({
+            message:"Cover File Added Successfully",
+            data:coverFile
+        })  
+
+      }
+      catch(error){
+        return res.status(500).json({
+            message:"Error Occured",
+            data:error.message
+        })
       }
 }
 
-module.exports = {getAllBooks,getBookById,addBook,updateBook}
+
+module.exports = {getAllBooks,getBookById,addBook,updateBook,deleteBook,addBookCover}
